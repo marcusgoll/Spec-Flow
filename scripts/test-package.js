@@ -7,8 +7,8 @@ const root = path.resolve(__dirname, '..');
 const scratchParent = path.join(root, 'node_modules');
 const scratch = fs.mkdtempSync(path.join(scratchParent, '.spec-flow-package-'));
 
-function run(args, options = {}) {
-  const result = spawnSync(process.execPath, args, {
+function run(args, options = {}, executable = process.execPath) {
+  const result = spawnSync(executable, args, {
     cwd: root, encoding: 'utf8', timeout: 60000, ...options,
   });
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
@@ -74,6 +74,21 @@ try {
   assert(fs.existsSync(path.join(consumer, '.codex/skills/test-skill-call.js')));
   assert(fs.existsSync(path.join(consumer, '.codex/commands/CODEX_COMPATIBILITY.md')));
   assert(fs.existsSync(path.join(consumer, '.spec-flow/scripts/spec-cli.py')));
+
+  if (process.platform === 'win32') {
+    run(['init', '--quiet'], options, 'git');
+    const featureDir = path.join(consumer, 'specs', '001-package-check');
+    fs.mkdirSync(featureDir, { recursive: true });
+    fs.writeFileSync(path.join(featureDir, 'plan.md'), '# Plan');
+    fs.writeFileSync(path.join(featureDir, 'research.md'), '# Research');
+
+    const prerequisites = path.join(consumer, '.spec-flow/scripts/powershell/check-prerequisites.ps1');
+    const result = JSON.parse(run(['-NoProfile', '-File', prerequisites, '-Json'], {
+      ...options, env: { ...options.env, SPEC_FLOW_FEATURE: '001-package-check' },
+    }, 'pwsh'));
+    assert.equal(fs.realpathSync(result.FEATURE_DIR), fs.realpathSync(featureDir));
+    assert.deepEqual(result.AVAILABLE_DOCS, ['research.md']);
+  }
 
   const projectFeature = path.join(consumer, '.codex/commands/core/feature.md');
   fs.writeFileSync(projectFeature, 'customized project command');

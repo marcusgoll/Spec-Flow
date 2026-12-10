@@ -7,7 +7,7 @@ $ErrorActionPreference = 'Stop'
 
 # --- Internal helpers -------------------------------------------------------
 $script:IsCI = [bool]($env:CI)
-$script:SupportsVT = (Get-Variable -Name 'PSStyle' -ErrorAction SilentlyContinue) -and ($null -ne $PSStyle) -and ($PSStyle.PsObject.Properties.Contains('ForegroundColor')) -and (-not $script:IsCI)
+$script:SupportsVT = (-not $script:IsCI) -and $Host.UI.SupportsVirtualTerminal
 
 function Write-Status {
     param(
