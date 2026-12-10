@@ -75,6 +75,25 @@ try {
   assert(fs.existsSync(path.join(consumer, '.codex/commands/CODEX_COMPATIBILITY.md')));
   assert(fs.existsSync(path.join(consumer, '.spec-flow/scripts/spec-cli.py')));
 
+  if (process.platform === 'win32') {
+    const init = spawnSync('git', ['init', '--quiet'], { ...options, encoding: 'utf8', timeout: 60000 });
+    assert.equal(init.status, 0, init.error?.message || init.stderr);
+    const featureDir = path.join(consumer, 'specs', '001-package-check');
+    fs.mkdirSync(featureDir, { recursive: true });
+    fs.writeFileSync(path.join(featureDir, 'plan.md'), '# Plan');
+    fs.writeFileSync(path.join(featureDir, 'research.md'), '# Research');
+
+    const prerequisites = path.join(consumer, '.spec-flow/scripts/powershell/check-prerequisites.ps1');
+    const result = spawnSync('pwsh', ['-NoProfile', '-File', prerequisites, '-Json'], {
+      ...options, encoding: 'utf8', timeout: 60000,
+      env: { ...options.env, SPEC_FLOW_FEATURE: '001-package-check' },
+    });
+    assert.equal(result.status, 0, result.error?.message || result.stderr);
+    const output = JSON.parse(result.stdout);
+    assert.equal(fs.realpathSync(output.FEATURE_DIR), fs.realpathSync(featureDir));
+    assert.deepEqual(output.AVAILABLE_DOCS, ['research.md']);
+  }
+
   const projectFeature = path.join(consumer, '.codex/commands/core/feature.md');
   fs.writeFileSync(projectFeature, 'customized project command');
   fs.unlinkSync(path.join(consumer, '.codex/commands/phases/plan.md'));
