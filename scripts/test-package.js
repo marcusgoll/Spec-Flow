@@ -7,8 +7,8 @@ const root = path.resolve(__dirname, '..');
 const scratchParent = path.join(root, 'node_modules');
 const scratch = fs.mkdtempSync(path.join(scratchParent, '.spec-flow-package-'));
 
-function run(args, options = {}, executable = process.execPath) {
-  const result = spawnSync(executable, args, {
+function run(args, options = {}) {
+  const result = spawnSync(process.execPath, args, {
     cwd: root, encoding: 'utf8', timeout: 60000, ...options,
   });
   assert.equal(result.status, 0, result.error?.message || result.stderr || result.stdout);
@@ -76,18 +76,22 @@ try {
   assert(fs.existsSync(path.join(consumer, '.spec-flow/scripts/spec-cli.py')));
 
   if (process.platform === 'win32') {
-    run(['init', '--quiet'], options, 'git');
+    const init = spawnSync('git', ['init', '--quiet'], { ...options, encoding: 'utf8', timeout: 60000 });
+    assert.equal(init.status, 0, init.error?.message || init.stderr);
     const featureDir = path.join(consumer, 'specs', '001-package-check');
     fs.mkdirSync(featureDir, { recursive: true });
     fs.writeFileSync(path.join(featureDir, 'plan.md'), '# Plan');
     fs.writeFileSync(path.join(featureDir, 'research.md'), '# Research');
 
     const prerequisites = path.join(consumer, '.spec-flow/scripts/powershell/check-prerequisites.ps1');
-    const result = JSON.parse(run(['-NoProfile', '-File', prerequisites, '-Json'], {
-      ...options, env: { ...options.env, SPEC_FLOW_FEATURE: '001-package-check' },
-    }, 'pwsh'));
-    assert.equal(fs.realpathSync(result.FEATURE_DIR), fs.realpathSync(featureDir));
-    assert.deepEqual(result.AVAILABLE_DOCS, ['research.md']);
+    const result = spawnSync('pwsh', ['-NoProfile', '-File', prerequisites, '-Json'], {
+      ...options, encoding: 'utf8', timeout: 60000,
+      env: { ...options.env, SPEC_FLOW_FEATURE: '001-package-check' },
+    });
+    assert.equal(result.status, 0, result.error?.message || result.stderr);
+    const output = JSON.parse(result.stdout);
+    assert.equal(fs.realpathSync(output.FEATURE_DIR), fs.realpathSync(featureDir));
+    assert.deepEqual(output.AVAILABLE_DOCS, ['research.md']);
   }
 
   const projectFeature = path.join(consumer, '.codex/commands/core/feature.md');
