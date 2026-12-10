@@ -45,6 +45,10 @@ try {
   assert(!fs.existsSync(path.join(prompts, 'README.md')), 'Reference docs are not commands');
   assert(!fs.existsSync(path.join(prompts, 'CODEX_COMPATIBILITY.md')));
 
+  const reinstall = run([cli, 'install-codex-prompts'], { ...options, input: '' });
+  assert.match(reinstall, /feature\.md \(unchanged\)/);
+  assert.doesNotMatch(reinstall, /Overwrite\?/);
+
   const feature = path.join(prompts, 'feature.md');
   fs.writeFileSync(feature, 'user-owned prompt');
   run([cli, 'install-codex-prompts', '--dry-run', '--force'], options);

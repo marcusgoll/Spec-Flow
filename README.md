@@ -275,8 +275,9 @@ Project `.codex` files are added only when missing, regardless of the install co
 Existing guidance and customized commands are preserved. Updates do not refresh those existing
 files; back up and remove an individual file before rerunning `update` to replace it deliberately.
 
-Use `--dry-run` to inspect the files first. Existing prompts require confirmation before
-replacement; `--force` explicitly allows replacement. Nested commands are flattened by filename.
+Use `--dry-run` to inspect the files first. The installer skips byte-identical prompt files
+and asks before replacing prompts that differ. Use `--force` to replace existing prompts
+without confirmation. Nested commands are flattened by filename.
 Reference documents and maintainer-only commands are excluded; conflicting names stop installation
 before any writes.
 
