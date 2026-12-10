@@ -60,6 +60,17 @@ async function shouldOverwrite(file, options) {
   return answer === 'y' || answer === 'yes';
 }
 
+function isUnchanged(src, dest) {
+  try {
+    const installed = fs.lstatSync(dest);
+    return installed.isFile() && installed.size === fs.statSync(src).size &&
+      fs.readFileSync(src).equals(fs.readFileSync(dest));
+  } catch {
+    // If comparison is unavailable, keep the existing overwrite decision.
+    return false;
+  }
+}
+
 async function copyPrompts(options = {}) {
   const codexHome = resolveCodexHome();
   const targetDir = path.join(codexHome, 'prompts');
@@ -82,6 +93,11 @@ async function copyPrompts(options = {}) {
   for (const { file, src } of promptFiles) {
     const dest = path.join(targetDir, file);
     const exists = fs.existsSync(dest);
+
+    if (exists && !options.force && isUnchanged(src, dest)) {
+      results.push({ file, action: 'unchanged' });
+      continue;
+    }
 
     if (options.dryRun) {
       results.push({ file, action: exists ? 'would-overwrite' : 'would-copy' });
@@ -123,6 +139,9 @@ async function installCodexPrompts(options = {}) {
           break;
         case 'overwritten':
           console.log(chalk.yellow(`  ↻ ${file} (overwritten)`));
+          break;
+        case 'unchanged':
+          console.log(chalk.gray(`  ○ ${file} (unchanged)`));
           break;
         case 'skipped':
           printWarning(`  ↷ ${file} (skipped)`);

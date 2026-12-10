@@ -104,6 +104,8 @@ setup_error_trap() {
     local phase_name="${1:-workflow}"
     local cleanup_fn="${2:-}"
 
+    # ShellCheck cannot see the ERR trap invocation.
+    # shellcheck disable=SC2329
     _workflow_error_handler() {
         local exit_code=$?
         local line_no=${BASH_LINENO[0]:-unknown}

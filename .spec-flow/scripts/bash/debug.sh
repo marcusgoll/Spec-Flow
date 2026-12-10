@@ -7,6 +7,8 @@ set -Eeuo pipefail
 # -----------------------------------------------------------------------------
 
 # --- traps -------------------------------------------------------------------
+# ShellCheck cannot see the ERR trap invocation.
+# shellcheck disable=SC2329
 on_err() {
   local exit=$?
   echo "❌ debug failed (exit ${exit}) at line ${BASH_LINENO[0]}" >&2
