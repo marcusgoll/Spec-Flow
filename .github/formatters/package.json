@@ -1,0 +1,7 @@
+{
+  "name": "spec-flow-format-preview",
+  "private": true,
+  "dependencies": {
+    "markdownlint-cli": "0.50.1"
+  }
+}
