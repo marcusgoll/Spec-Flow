@@ -22,6 +22,17 @@ Thanks for helping improve the Spec-Flow Workflow Kit! This project documents a 
 - Flag breaking changes or workflow changes explicitly.
 - Request review from another maintainer before merging.
 
+### Review formatting proposals
+
+The Auto-Fix job can attach a `format-<head SHA>-<attempt>` artifact for changed Markdown,
+JSON and PowerShell files. It leaves the branch untouched. For a manual run, supply the full
+base commit SHA. Draft pull requests skip the job.
+
+Treat `format.patch` as untrusted input from the pull request. Check the base, head and run
+in the job summary. Review every change. In a clean checkout at that head, run
+`git apply --check format.patch`. Apply only reviewed changes, then repeat the normal tests
+and review. Request a fresh patch if either revision moves.
+
 ## Coding Standards
 
 - Markdown: sentence-case headings, 100-character wrap target, bullet lists for checklists.
